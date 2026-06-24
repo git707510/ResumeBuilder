@@ -1,0 +1,1238 @@
+<!-- @format -->
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume Builder Pro</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        height: 100%;
+        overflow: hidden;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #1a1f2e;
+        color: #222;
+      }
+
+      .app-root { display: flex; flex-direction: column; height: 100vh; }
+
+      /* ── TOP BAR ── */
+      .topbar {
+        background: #2e3a59;
+        color: #fff;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        border-bottom: 3px solid #4a90d9;
+        gap: 10px;
+      }
+
+      .topbar h1 { font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; white-space: nowrap; }
+
+      .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+      .btn {
+        padding: 6px 13px; border-radius: 5px; border: none; cursor: pointer;
+        font-size: 11.5px; font-weight: 600; letter-spacing: 0.5px; transition: background 0.2s; white-space: nowrap;
+      }
+      .btn-primary  { background: #4a90d9; color: #fff; }
+      .btn-primary:hover  { background: #357abd; }
+      .btn-outline  { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+      .btn-outline:hover  { background: rgba(255,255,255,0.1); }
+      .btn-danger   { background: #c0392b; color: #fff; }
+      .btn-danger:hover   { background: #a93226; }
+      .btn-success  { background: #27ae60; color: #fff; }
+      .btn-success:hover  { background: #219a52; }
+      .btn-demo     { background: #8e44ad; color: #fff; }
+      .btn-demo:hover     { background: #7d3c98; }
+      .btn-small { padding: 3px 9px; font-size: 11px; }
+
+      .btn-add {
+        background: #27ae60; color: #fff; padding: 5px 12px; font-size: 11px;
+        border-radius: 4px; border: none; cursor: pointer; font-weight: 600;
+        margin-top: 8px; display: inline-block; transition: background 0.2s;
+      }
+      .btn-add:hover { background: #219a52; }
+
+      /* ── MAIN LAYOUT ── */
+      .app-body { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+      /* ── FORM PANEL ── */
+      .form-panel {
+        width: 380px; flex-shrink: 0;
+        background: #f7f8fc; overflow-y: auto;
+        border-right: 1px solid #dde2ee;
+      }
+
+      /* ── FORM SECTION (collapsible) ── */
+      .form-section { border-bottom: 1px solid #dde2ee; }
+
+      .form-section-title {
+        font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+        text-transform: uppercase; color: #2e3a59;
+        padding: 13px 18px;
+        display: flex; align-items: center; gap: 8px;
+        cursor: pointer; user-select: none;
+        transition: background 0.15s;
+        position: sticky; top: 0; z-index: 2;
+        background: #f0f2f8;
+        border-bottom: 1px solid #dde2ee;
+      }
+
+      .form-section-title:hover { background: #e8eaf3; }
+
+      .sec-icon {
+        background: #2e3a59; color: #fff;
+        width: 22px; height: 22px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px; flex-shrink: 0;
+      }
+
+      .sec-label { flex: 1; }
+
+      .sec-count {
+        background: #4a90d9; color: #fff;
+        border-radius: 10px; padding: 1px 7px;
+        font-size: 9px; font-weight: 700; letter-spacing: 0;
+        display: none;
+      }
+      .sec-count.visible { display: inline-block; }
+
+      .sec-chevron {
+        font-size: 12px; color: #888; flex-shrink: 0;
+        transition: transform 0.2s;
+        display: inline-block;
+      }
+      .sec-chevron.collapsed { transform: rotate(-90deg); }
+
+      .form-section-body { padding: 14px 18px 4px; }
+      .form-section-body.hidden { display: none; }
+
+      /* ── FORM ROWS ── */
+      .form-row { margin-bottom: 10px; }
+
+      .form-row label {
+        display: block; font-size: 10px; font-weight: 700; color: #555;
+        margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+      }
+
+      .form-row input,
+      .form-row textarea {
+        width: 100%; padding: 7px 10px;
+        border: 1px solid #d0d5e8; border-radius: 4px;
+        font-size: 12px; font-family: inherit; color: #222;
+        background: #fff; transition: border 0.2s;
+      }
+
+      .form-row input:focus,
+      .form-row textarea:focus { outline: none; border-color: #4a90d9; box-shadow: 0 0 0 2px rgba(74,144,217,0.12); }
+
+      .form-row textarea { resize: none; min-height: 60px; overflow: hidden; }
+
+      .or-divider { font-size: 10px; color: #999; text-align: center; font-weight: 600; letter-spacing: 1px; margin: 5px 0; }
+
+      /* ── PHOTO PREVIEW ── */
+      .photo-preview-wrap {
+        display: none; align-items: center; gap: 12px;
+        background: #fff; border: 1px solid #d0d5e8; border-radius: 6px;
+        padding: 10px; margin-bottom: 10px;
+      }
+      .photo-preview-wrap img {
+        width: 60px; height: 60px; border-radius: 50%;
+        object-fit: cover; border: 3px solid #2e3a59; flex-shrink: 0;
+      }
+      .photo-preview-label { font-size: 11px; color: #555; }
+      .photo-preview-label strong { display: block; color: #2e3a59; font-size: 11.5px; }
+
+      /* ── TAG INPUT ── */
+      .tag-input-wrap {
+        display: flex; flex-wrap: wrap; gap: 5px;
+        background: #fff; border: 1px solid #d0d5e8;
+        border-radius: 4px; padding: 6px 8px; cursor: text; min-height: 36px;
+      }
+      .tag-input-wrap:focus-within { border-color: #4a90d9; box-shadow: 0 0 0 2px rgba(74,144,217,0.12); }
+
+      .tag {
+        background: #2e3a59; color: #fff; border-radius: 3px;
+        padding: 2px 7px; font-size: 11px;
+        display: flex; align-items: center; gap: 4px;
+      }
+      .tag-remove { cursor: pointer; font-size: 13px; line-height: 1; opacity: 0.7; }
+      .tag-remove:hover { opacity: 1; }
+      .tag-real-input {
+        border: none; outline: none; font-size: 12px;
+        min-width: 80px; flex: 1; background: transparent; font-family: inherit;
+      }
+
+      /* ── ENTRY CARDS ── */
+      .entry-card {
+        background: #fff; border: 1px solid #dde2ee;
+        border-left: 3px solid #2e3a59;
+        border-radius: 6px; padding: 12px;
+        margin-bottom: 10px; transition: border-left-color 0.2s;
+      }
+      .entry-card:hover { border-left-color: #4a90d9; }
+
+      .entry-card-header {
+        display: flex; justify-content: space-between;
+        align-items: center; margin-bottom: 10px;
+      }
+
+      .entry-card-label { font-size: 11px; font-weight: 700; color: #2e3a59; text-transform: uppercase; letter-spacing: 1px; }
+
+      /* hint text below textareas */
+      .field-hint { font-size: 9.5px; color: #aaa; margin-top: 3px; }
+
+      /* ── PREVIEW PANEL ── */
+      .preview-panel {
+        flex: 1; background: #23293a;
+        overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+      }
+
+      .preview-toolbar {
+        background: #1a1f2e; padding: 8px 16px;
+        display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+        border-bottom: 1px solid #2e3a59;
+      }
+
+      .preview-toolbar .toolbar-label {
+        color: #8899aa; font-size: 11px; font-weight: 600;
+        letter-spacing: 1px; text-transform: uppercase; margin-right: auto;
+      }
+
+      .scale-btn {
+        background: #2e3a59; color: #cdd5e0; border: none; border-radius: 4px;
+        padding: 4px 10px; cursor: pointer; font-size: 13px; font-weight: 700;
+        transition: background 0.2s;
+      }
+      .scale-btn:hover { background: #4a90d9; color: #fff; }
+
+      .scale-label { color: #8899aa; font-size: 11px; min-width: 36px; text-align: center; }
+
+      .preview-frame-wrap {
+        flex: 1; overflow: auto; padding: 20px;
+        display: flex; justify-content: center; align-items: flex-start;
+      }
+
+      #preview-iframe {
+        border: none; background: #fff;
+        box-shadow: 0 4px 30px rgba(0,0,0,0.5); display: block;
+        transform-origin: top center; transition: transform 0.2s;
+      }
+
+      /* ── OVERLAY ── */
+      .overlay {
+        display: none; position: fixed; inset: 0;
+        background: rgba(0,0,0,0.88); z-index: 1000; flex-direction: column;
+      }
+      .overlay.active { display: flex; }
+
+      .overlay-toolbar {
+        background: #1a1f2e; padding: 10px 20px;
+        display: flex; align-items: center; justify-content: space-between;
+        border-bottom: 2px solid #4a90d9; flex-shrink: 0;
+      }
+      .overlay-toolbar .ov-title { color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+      .overlay-actions { display: flex; gap: 8px; align-items: center; }
+
+      .overlay-body { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 30px; }
+
+      #overlay-iframe {
+        border: none; background: #fff;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.6); display: block;
+        transform-origin: top center;
+      }
+
+      /* ── INFO BANNER ── */
+      .info-banner {
+        background: #e8f4fd; border-bottom: 1px solid #b8d9f5;
+        padding: 8px 18px; font-size: 10.5px; color: #2e5a8a;
+        display: flex; align-items: center; gap: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-root">
+
+      <!-- TOP BAR -->
+      <div class="topbar">
+        <h1>📄 Resume Builder Pro</h1>
+        <div class="topbar-actions">
+          <button class="btn btn-demo"    onclick="loadDemo()">⚡ Load Demo</button>
+          <button class="btn btn-success" onclick="saveHTML()">💾 Save HTML</button>
+          <button class="btn btn-outline" onclick="openPopup()">⛶ Popup View</button>
+          <button class="btn btn-outline" onclick="openFullscreen()">⛶ Fullscreen</button>
+          <button class="btn btn-primary" onclick="printResume()">🖨 Print / Save PDF</button>
+        </div>
+      </div>
+
+      <!-- APP BODY -->
+      <div class="app-body">
+
+        <!-- ══════════════ FORM PANEL ══════════════ -->
+        <div class="form-panel">
+
+          <!-- ── PERSONAL INFO ── -->
+          <div class="form-section">
+            <div class="form-section-title" onclick="toggleSection('personal')">
+              <span class="sec-icon">👤</span>
+              <span class="sec-label">Personal Info</span>
+              <span class="sec-chevron" id="chevron-personal">▾</span>
+            </div>
+            <div class="form-section-body" id="body-personal">
+              <div class="form-row">
+                <label>Full Name</label>
+                <input type="text" id="f-name" placeholder="e.g. Keshaw Kumar Thakur" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>Job Title / Role</label>
+                <input type="text" id="f-title" placeholder="e.g. Senior .NET Developer" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>Profile Summary</label>
+                <textarea id="f-summary" rows="4" placeholder="Write a short professional summary..." oninput="updatePreview(); autoResize(this)"></textarea>
+              </div>
+              <div class="form-row">
+                <label>Profile Photo — Paste URL</label>
+                <input type="url" id="f-photo-url" placeholder="https://example.com/photo.jpg" oninput="onPhotoUrl()" />
+              </div>
+              <div class="or-divider">— OR Upload File —</div>
+              <div class="form-row">
+                <input type="file" id="f-photo-file" accept="image/*" onchange="onPhotoFile()" />
+              </div>
+              <!-- Photo preview -->
+              <div class="photo-preview-wrap" id="photo-preview-wrap">
+                <img id="photo-preview-img" src="" alt="Preview" />
+                <div class="photo-preview-label">
+                  <strong>Photo Preview</strong>
+                  Photo will appear in the resume header
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── CONTACT ── -->
+          <div class="form-section">
+            <div class="form-section-title" onclick="toggleSection('contact')">
+              <span class="sec-icon">📞</span>
+              <span class="sec-label">Contact</span>
+              <span class="sec-chevron" id="chevron-contact">▾</span>
+            </div>
+            <div class="form-section-body" id="body-contact">
+              <div class="form-row">
+                <label>Phone</label>
+                <input type="text" id="f-phone" placeholder="+91-XXXXXXXXXX" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>Email</label>
+                <input type="email" id="f-email" placeholder="your@email.com" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>Location</label>
+                <input type="text" id="f-location" placeholder="City, Country" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>LinkedIn URL</label>
+                <input type="text" id="f-linkedin" placeholder="linkedin.com/in/yourprofile" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>GitHub URL</label>
+                <input type="text" id="f-github" placeholder="github.com/yourprofile" oninput="updatePreview()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ── SKILLS ── -->
+          <div class="form-section">
+            <div class="form-section-title" onclick="toggleSection('skills')">
+              <span class="sec-icon">⚡</span>
+              <span class="sec-label">Skills</span>
+              <span class="sec-count" id="count-skills">0</span>
+              <span class="sec-chevron collapsed" id="chevron-skills">▾</span>
+            </div>
+            <div class="form-section-body hidden" id="body-skills">
+              <div class="form-row">
+                <label>Press Enter or comma to add each skill</label>
+                <div class="tag-input-wrap" id="skills-wrap" onclick="document.getElementById('skills-input').focus()">
+                  <input class="tag-real-input" id="skills-input" placeholder="e.g. C#, ASP.NET Core" onkeydown="handleTag(event,'skills')" />
+                </div>
+                <p class="field-hint">Type a skill and press Enter. Backspace removes the last one.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── EDUCATION ── -->
+          <div class="form-section">
+            <div class="form-section-title" onclick="toggleSection('edu')">
+              <span class="sec-icon">🎓</span>
+              <span class="sec-label">Education</span>
+              <span class="sec-chevron collapsed" id="chevron-edu">▾</span>
+            </div>
+            <div class="form-section-body hidden" id="body-edu">
+              <div id="edu-entries"></div>
+              <button class="btn-add" onclick="addEdu()">+ Add Education</button>
+              <div style="margin-bottom:8px"></div>
+            </div>
+          </div>
+
+          <!-- ── LANGUAGES ── -->
+          <div class="form-section">
+            <div class="form-section-title" onclick="toggleSection('langs')">
+              <span class="sec-icon">🌐</span>
+              <span class="sec-label">Languages</span>
+              <span class="sec-count" id="count-langs">0</span>
+              <span class="sec-chevron collapsed" id="chevron-langs">▾</span>
+            </div>
+            <div class="form-section-body hidden" id="body-langs">
+              <div class="form-row">
+                <label>Press Enter or comma to add</label>
+                <div class="tag-input-wrap" id="languages-wrap" onclick="document.getElementById('languages-input').focus()">
+                  <input class="tag-real-input" id="languages-input" placeholder="e.g. Hindi (Native)" onkeydown="handleTag(event,'languages')" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── REFERENCE ── -->
+          <div class="form-section">
+            <div class="form-section-title" onclick="toggleSection('ref')">
+              <span class="sec-icon">🔖</span>
+              <span class="sec-label">Reference</span>
+              <span class="sec-chevron collapsed" id="chevron-ref">▾</span>
+            </div>
+            <div class="form-section-body hidden" id="body-ref">
+              <div class="form-row">
+                <label>Reference Name</label>
+                <input type="text" id="f-ref-name" placeholder="Full Name" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>Company / Designation</label>
+                <input type="text" id="f-ref-company" placeholder="Company / CTO" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>Phone</label>
+                <input type="text" id="f-ref-phone" placeholder="+91-XXXXXXXXXX" oninput="updatePreview()" />
+              </div>
+              <div class="form-row">
+                <label>Email</label>
+                <input type="email" id="f-ref-email" placeholder="ref@email.com" oninput="updatePreview()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ── WORK EXPERIENCE ── -->
+          <div class="form-section">
+            <div class="form-section-title" onclick="toggleSection('exp')">
+              <span class="sec-icon">💼</span>
+              <span class="sec-label">Work Experience</span>
+              <span class="sec-chevron" id="chevron-exp">▾</span>
+            </div>
+            <div class="form-section-body" id="body-exp">
+              <div id="exp-entries"></div>
+              <button class="btn-add" onclick="addEntry('exp')">+ Add Experience</button>
+              <div style="margin-bottom:8px"></div>
+            </div>
+          </div>
+
+          <!-- ── PROJECTS ── -->
+          <div class="form-section">
+            <div class="form-section-title" onclick="toggleSection('proj')">
+              <span class="sec-icon">🗂️</span>
+              <span class="sec-label">Projects</span>
+              <span class="sec-chevron" id="chevron-proj">▾</span>
+            </div>
+            <div class="form-section-body" id="body-proj">
+              <div id="proj-entries"></div>
+              <button class="btn-add" onclick="addEntry('proj')">+ Add Project</button>
+              <div style="margin-bottom:8px"></div>
+            </div>
+          </div>
+
+        </div><!-- end form-panel -->
+
+        <!-- ══════════════ PREVIEW PANEL ══════════════ -->
+        <div class="preview-panel">
+          <div class="preview-toolbar">
+            <span class="toolbar-label">Live Preview</span>
+            <button class="scale-btn" onclick="changeScale(-10)">−</button>
+            <span class="scale-label" id="scale-label">70%</span>
+            <button class="scale-btn" onclick="changeScale(10)">+</button>
+            <button class="scale-btn" style="font-size:11px;padding:4px 8px" onclick="resetScale()">Reset</button>
+          </div>
+          <div class="preview-frame-wrap">
+            <iframe id="preview-iframe" width="900" height="1200"></iframe>
+          </div>
+        </div>
+
+      </div><!-- end app-body -->
+    </div><!-- end app-root -->
+
+    <!-- ══════════════ OVERLAY ══════════════ -->
+    <div class="overlay" id="overlay">
+      <div class="overlay-toolbar">
+        <span class="ov-title">Resume Preview</span>
+        <div class="overlay-actions">
+          <button class="scale-btn" onclick="changeOverlayScale(-10)">−</button>
+          <span class="scale-label" id="overlay-scale-label">90%</span>
+          <button class="scale-btn" onclick="changeOverlayScale(10)">+</button>
+          <button class="scale-btn" style="font-size:11px;padding:4px 8px" onclick="resetOverlayScale()">Reset</button>
+          <button class="btn btn-primary btn-small" onclick="printResume()">🖨 Print</button>
+          <button class="btn btn-danger  btn-small" onclick="closeOverlay()">✕ Close</button>
+        </div>
+      </div>
+      <div class="overlay-body">
+        <iframe id="overlay-iframe" width="900" height="1200"></iframe>
+      </div>
+    </div>
+
+    <script>
+      /* ══════════════════════════════════════════════
+         STATE
+         ══════════════════════════════════════════════ */
+      var photoSrc      = "";
+      var skillsTags    = [];
+      var languagesTags = [];
+      var expList       = [];
+      var projList      = [];
+      var eduList       = [];
+      var expCount      = 0;
+      var projCount     = 0;
+      var eduCount      = 0;
+      var previewScale  = 70;
+      var overlayScale  = 90;
+
+      /* ══════════════════════════════════════════════
+         INIT
+         ══════════════════════════════════════════════ */
+      window.onload = function () {
+        addEntry("exp");
+        addEntry("proj");
+        addEdu();
+        updatePreview();
+      };
+
+      /* ══════════════════════════════════════════════
+         COLLAPSIBLE SECTIONS
+         ══════════════════════════════════════════════ */
+      function toggleSection(id) {
+        var body    = document.getElementById("body-" + id);
+        var chevron = document.getElementById("chevron-" + id);
+        if (!body) return;
+        var hidden = body.classList.contains("hidden");
+        body.classList.toggle("hidden");
+        if (chevron) {
+          if (hidden) chevron.classList.remove("collapsed");
+          else        chevron.classList.add("collapsed");
+        }
+      }
+
+      /* ══════════════════════════════════════════════
+         PHOTO
+         ══════════════════════════════════════════════ */
+      function onPhotoUrl() {
+        photoSrc = "";
+        var url = document.getElementById("f-photo-url").value.trim();
+        showPhotoPreview(url);
+        updatePreview();
+      }
+
+      function onPhotoFile() {
+        var file = document.getElementById("f-photo-file").files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          photoSrc = e.target.result;
+          document.getElementById("f-photo-url").value = "";
+          showPhotoPreview(photoSrc);
+          updatePreview();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function showPhotoPreview(src) {
+        var wrap = document.getElementById("photo-preview-wrap");
+        var img  = document.getElementById("photo-preview-img");
+        if (src) {
+          img.src = src;
+          wrap.style.display = "flex";
+        } else {
+          wrap.style.display = "none";
+        }
+      }
+
+      /* ══════════════════════════════════════════════
+         TAG INPUT  (skills / languages)
+         ══════════════════════════════════════════════ */
+      function handleTag(e, type) {
+        if (e.key === "Enter" || e.key === ",") {
+          e.preventDefault();
+          var input = e.target;
+          var val   = input.value.replace(/,/g, "").trim();
+          if (val) {
+            if (type === "skills") skillsTags.push(val);
+            else                   languagesTags.push(val);
+            input.value = "";
+            renderTags(type);
+            updateTagCount(type);
+            updatePreview();
+          }
+        } else if (e.key === "Backspace" && e.target.value === "") {
+          if      (type === "skills"    && skillsTags.length)    skillsTags.pop();
+          else if (type === "languages" && languagesTags.length) languagesTags.pop();
+          renderTags(type);
+          updateTagCount(type);
+          updatePreview();
+        }
+      }
+
+      function updateTagCount(type) {
+        var tags  = type === "skills" ? skillsTags : languagesTags;
+        var badge = document.getElementById("count-" + (type === "skills" ? "skills" : "langs"));
+        if (!badge) return;
+        badge.textContent = tags.length;
+        if (tags.length > 0) badge.classList.add("visible");
+        else                 badge.classList.remove("visible");
+      }
+
+      function renderTags(type) {
+        var tags  = type === "skills" ? skillsTags : languagesTags;
+        var wrap  = document.getElementById(type + "-wrap");
+        var input = document.getElementById(type + "-input");
+        var existing = wrap.querySelectorAll(".tag");
+        for (var i = 0; i < existing.length; i++) existing[i].remove();
+        for (var j = 0; j < tags.length; j++) {
+          var span = document.createElement("span");
+          span.className = "tag";
+          var text = document.createTextNode(tags[j] + " ");
+          var x    = document.createElement("span");
+          x.className = "tag-remove";
+          x.innerHTML = "&times;";
+          x.setAttribute("onclick", 'removeTag("' + type + '",' + j + ")");
+          span.appendChild(text);
+          span.appendChild(x);
+          wrap.insertBefore(span, input);
+        }
+      }
+
+      function removeTag(type, index) {
+        if (type === "skills") skillsTags.splice(index, 1);
+        else                   languagesTags.splice(index, 1);
+        renderTags(type);
+        updateTagCount(type);
+        updatePreview();
+      }
+
+      /* ══════════════════════════════════════════════
+         DYNAMIC ENTRIES — EXPERIENCE & PROJECTS
+         ══════════════════════════════════════════════ */
+      function addEntry(type) {
+        var container = document.getElementById(type + "-entries");
+        if (type === "exp") expCount++;
+        else                projCount++;
+        var num = type === "exp" ? expCount : projCount;
+        var id  = type + "-" + num;
+
+        var card = document.createElement("div");
+        card.className = "entry-card";
+        card.id = "card-" + id;
+
+        if (type === "exp") {
+          card.innerHTML =
+            '<div class="entry-card-header">' +
+              '<span class="entry-card-label">Experience #' + num + '</span>' +
+              '<button class="btn btn-danger btn-small" onclick="removeEntry(\'' + id + '\')">✕ Remove</button>' +
+            '</div>' +
+            '<div class="form-row"><label>Company / Organisation</label>' +
+              '<input type="text" id="' + id + '-company" placeholder="e.g. ABC Technologies Pvt. Ltd." oninput="updatePreview()" /></div>' +
+            '<div class="form-row"><label>Job Title</label>' +
+              '<input type="text" id="' + id + '-jobtitle" placeholder="e.g. Senior Developer" oninput="updatePreview()" /></div>' +
+            '<div class="form-row"><label>Date Range</label>' +
+              '<input type="text" id="' + id + '-date" placeholder="e.g. Jan 2022 – Present" oninput="updatePreview()" /></div>' +
+            '<div class="form-row"><label>Responsibilities (one per line)</label>' +
+              '<textarea id="' + id + '-points" rows="4" placeholder="Each line becomes a bullet point..." oninput="updatePreview(); autoResize(this)"></textarea>' +
+              '<p class="field-hint">Each new line → one bullet point on the resume</p></div>';
+          expList.push(id);
+        } else {
+          card.innerHTML =
+            '<div class="entry-card-header">' +
+              '<span class="entry-card-label">Project #' + num + '</span>' +
+              '<button class="btn btn-danger btn-small" onclick="removeEntry(\'' + id + '\')">✕ Remove</button>' +
+            '</div>' +
+            '<div class="form-row"><label>Project Name</label>' +
+              '<input type="text" id="' + id + '-projname" placeholder="e.g. Government ERP" oninput="updatePreview()" /></div>' +
+            '<div class="form-row"><label>Tech Stack</label>' +
+              '<input type="text" id="' + id + '-tech" placeholder="e.g. ASP.NET · SQL Server" oninput="updatePreview()" /></div>' +
+            '<div class="form-row"><label>Key Points (one per line)</label>' +
+              '<textarea id="' + id + '-points" rows="3" placeholder="Each line becomes a bullet point..." oninput="updatePreview(); autoResize(this)"></textarea></div>';
+          projList.push(id);
+        }
+
+        container.appendChild(card);
+        updatePreview();
+      }
+
+      function removeEntry(id) {
+        var card = document.getElementById("card-" + id);
+        if (card) card.remove();
+        if (id.indexOf("exp") === 0) expList  = expList.filter(function(e)  { return e !== id; });
+        else                          projList = projList.filter(function(e) { return e !== id; });
+        updatePreview();
+      }
+
+      /* ══════════════════════════════════════════════
+         DYNAMIC ENTRIES — EDUCATION
+         ══════════════════════════════════════════════ */
+      function addEdu() {
+        eduCount++;
+        var num       = eduCount;
+        var id        = "edu-" + num;
+        var container = document.getElementById("edu-entries");
+
+        var card = document.createElement("div");
+        card.className = "entry-card";
+        card.id = "card-" + id;
+
+        card.innerHTML =
+          '<div class="entry-card-header">' +
+            '<span class="entry-card-label">Education #' + num + '</span>' +
+            (num > 1
+              ? '<button class="btn btn-danger btn-small" onclick="removeEdu(\'' + id + '\')">✕ Remove</button>'
+              : '') +
+          '</div>' +
+          '<div class="form-row"><label>Degree</label>' +
+            '<input type="text" id="' + id + '-degree" placeholder="e.g. B.Tech – Mechanical Engineering" oninput="updatePreview()" /></div>' +
+          '<div class="form-row"><label>Field / University</label>' +
+            '<input type="text" id="' + id + '-field" placeholder="e.g. University Name" oninput="updatePreview()" /></div>' +
+          '<div class="form-row"><label>Year</label>' +
+            '<input type="text" id="' + id + '-year" placeholder="e.g. 2014 – 2018" oninput="updatePreview()" /></div>';
+
+        eduList.push(id);
+        container.appendChild(card);
+        updatePreview();
+      }
+
+      function removeEdu(id) {
+        var card = document.getElementById("card-" + id);
+        if (card) card.remove();
+        eduList = eduList.filter(function(e) { return e !== id; });
+        updatePreview();
+      }
+
+      /* ══════════════════════════════════════════════
+         TEXTAREA AUTO-RESIZE
+         ══════════════════════════════════════════════ */
+      function autoResize(el) {
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+      }
+
+      /* ══════════════════════════════════════════════
+         HELPERS
+         ══════════════════════════════════════════════ */
+      function v(id) {
+        var el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      }
+
+      function esc(str) {
+        return str
+          .replace(/&/g,  "&amp;")
+          .replace(/</g,  "&lt;")
+          .replace(/>/g,  "&gt;")
+          .replace(/"/g,  "&quot;");
+      }
+
+      /* ══════════════════════════════════════════════
+         LOAD DEMO DATA
+         ══════════════════════════════════════════════ */
+      function loadDemo() {
+        /* Personal */
+        document.getElementById("f-name").value    = "Keshaw Kumar Thakur";
+        document.getElementById("f-title").value   = "Senior .NET Developer";
+        document.getElementById("f-summary").value =
+          "Senior .NET Developer with 4 years and 7 months of experience designing, developing, and maintaining " +
+          "scalable, secure, and high-performance web applications using ASP.NET Core, C#, Web API, Entity Framework " +
+          "Core, SQL Server, Angular, and Umbraco CMS. Experienced in building RESTful APIs, implementing authentication " +
+          "mechanisms, integrating third-party APIs, and delivering enterprise-grade solutions across Government ERP, " +
+          "Healthcare, HRMS, E-Commerce, and Travel domains. Proficient in Clean Architecture, SOLID principles, " +
+          "Repository Pattern, Docker, Kubernetes, CI/CD pipelines, and AI-powered applications.";
+
+        /* Contact */
+        document.getElementById("f-phone").value    = "+91-98765-43210";
+        document.getElementById("f-email").value    = "keshaw.thakur@example.com";
+        document.getElementById("f-location").value = "India";
+        document.getElementById("f-linkedin").value = "linkedin.com/in/keshaw-kumar-thakur";
+        document.getElementById("f-github").value   = "github.com/keshaw-thakur";
+
+        /* Skills */
+        skillsTags = [
+          "C# / ASP.NET Core", "Web API / Minimal APIs", "Entity Framework Core",
+          "SQL Server / LINQ", "Angular / AngularJS", "JWT / Role-Based Auth",
+          "Clean Architecture", "SOLID Principles", "Docker / Kubernetes",
+          "Stripe / Razorpay", "Amadeus / Sabre / Travelport", "Umbraco CMS",
+          "GitHub Actions / CI/CD", "RAG / Semantic Search", "Gemini API"
+        ];
+        renderTags("skills");
+        updateTagCount("skills");
+
+        /* Languages */
+        languagesTags = ["Hindi (Native)", "English (Fluent)"];
+        renderTags("languages");
+        updateTagCount("languages");
+
+        /* Reference */
+        document.getElementById("f-ref-name").value    = "Reference Person";
+        document.getElementById("f-ref-company").value = "ABC Technologies / CTO";
+        document.getElementById("f-ref-phone").value   = "+91-98765-43211";
+        document.getElementById("f-ref-email").value   = "reference@example.com";
+
+        /* Clear & re-add Experience */
+        document.getElementById("exp-entries").innerHTML = "";
+        expList = []; expCount = 0;
+
+        addEntry("exp");
+        document.getElementById("exp-1-company").value  = "ABC Technologies Pvt. Ltd.";
+        document.getElementById("exp-1-jobtitle").value = "Programmer";
+        document.getElementById("exp-1-date").value     = "Oct 2024 – Present";
+        document.getElementById("exp-1-points").value   =
+          "Designed and maintained scalable Enterprise Management Systems using ASP.NET Core and SQL Server.\n" +
+          "Integrated Amadeus, Sabre, and Travelport APIs for flight search and booking functionality.\n" +
+          "Implemented JWT authentication, refresh tokens, and role-based authorization.\n" +
+          "Improved API response time by approximately 80% through query optimization and caching.\n" +
+          "Mentored two junior developers and contributed to technical documentation.";
+
+        addEntry("exp");
+        document.getElementById("exp-2-company").value  = "XYZ Solutions Pvt. Ltd.";
+        document.getElementById("exp-2-jobtitle").value = "Senior Software Engineer";
+        document.getElementById("exp-2-date").value     = "Feb 2024 – Sep 2024";
+        document.getElementById("exp-2-points").value   =
+          "Maintained and enhanced enterprise applications to ensure reliability and performance.\n" +
+          "Participated in ERP planning and implementation activities.\n" +
+          "Assisted junior developers and promoted coding best practices.\n" +
+          "Improved maintainability by adopting SOLID principles and clean coding practices.";
+
+        addEntry("exp");
+        document.getElementById("exp-3-company").value  = "Tech Innovations Ltd.";
+        document.getElementById("exp-3-jobtitle").value = "Assistant Software Engineer";
+        document.getElementById("exp-3-date").value     = "Dec 2021 – Feb 2024";
+        document.getElementById("exp-3-points").value   =
+          "Developed ERP modules using ASP.NET, AngularJS, and SQL Server.\n" +
+          "Delivered Hospital ERP and Government ERP solutions to multiple clients.\n" +
+          "Developed reporting modules with PDF and Excel export capabilities.\n" +
+          "Implemented secure payment gateway integrations.";
+
+        /* Clear & re-add Projects */
+        document.getElementById("proj-entries").innerHTML = "";
+        projList = []; projCount = 0;
+
+        addEntry("proj");
+        document.getElementById("proj-1-projname").value = "Government ERP";
+        document.getElementById("proj-1-tech").value     = "ASP.NET · AngularJS · SQL Server";
+        document.getElementById("proj-1-points").value   =
+          "Developed Auction Management, Rent Collection, Banquet Hall Booking, and Reporting modules.\n" +
+          "Implemented secure online transactions with PDF and Excel export support.";
+
+        addEntry("proj");
+        document.getElementById("proj-2-projname").value = "Hospital ERP";
+        document.getElementById("proj-2-tech").value     = "ASP.NET MVC · SQL Server";
+        document.getElementById("proj-2-points").value   =
+          "Delivered OPD, IPD, Pharmacy, and Billing modules to multiple healthcare clients.";
+
+        addEntry("proj");
+        document.getElementById("proj-3-projname").value = "Flight API Integration Platform";
+        document.getElementById("proj-3-tech").value     = "ASP.NET Core · Web API";
+        document.getElementById("proj-3-points").value   =
+          "Integrated Amadeus, Sabre, and Travelport APIs for unified flight search and booking.\n" +
+          "Developed a standardised architecture to handle responses from multiple GDS providers.";
+
+        /* Clear & re-add Education */
+        document.getElementById("edu-entries").innerHTML = "";
+        eduList = []; eduCount = 0;
+
+        addEdu();
+        document.getElementById("edu-1-degree").value = "B.Tech – Mechanical Engineering";
+        document.getElementById("edu-1-field").value  = "Bachelor of Technology";
+        document.getElementById("edu-1-year").value   = "2014 – 2018";
+
+        /* Open the sections that have content */
+        openSectionIfClosed("skills");
+        openSectionIfClosed("edu");
+        openSectionIfClosed("langs");
+
+        updatePreview();
+      }
+
+      function openSectionIfClosed(id) {
+        var body    = document.getElementById("body-" + id);
+        var chevron = document.getElementById("chevron-" + id);
+        if (!body) return;
+        body.classList.remove("hidden");
+        if (chevron) chevron.classList.remove("collapsed");
+      }
+
+      /* ══════════════════════════════════════════════
+         SAVE AS HTML
+         ══════════════════════════════════════════════ */
+      function saveHTML() {
+        var html = buildResumeHTML();
+        var name = (v("f-name") || "Resume").replace(/\s+/g, "_");
+        var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        var url  = URL.createObjectURL(blob);
+        var a    = document.createElement("a");
+        a.href     = url;
+        a.download = name + "_Resume.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* ══════════════════════════════════════════════
+         BUILD RESUME HTML
+         This is the single source of truth for the
+         rendered & printed resume.
+         ══════════════════════════════════════════════ */
+      function buildResumeHTML() {
+        var photo     = photoSrc || v("f-photo-url");
+        var name      = esc(v("f-name"))     || "Your Name";
+        var title     = esc(v("f-title"))    || "Your Job Title";
+        var summary   = esc(v("f-summary"));
+        var phone     = esc(v("f-phone"));
+        var email     = esc(v("f-email"));
+        var location  = esc(v("f-location"));
+        var linkedin  = esc(v("f-linkedin"));
+        var github    = esc(v("f-github"));
+        var refName   = esc(v("f-ref-name"));
+        var refCompany= esc(v("f-ref-company"));
+        var refPhone  = esc(v("f-ref-phone"));
+        var refEmail  = esc(v("f-ref-email"));
+
+        /* ── Skills ── */
+        var skillsHTML = "";
+        for (var i = 0; i < skillsTags.length; i++) {
+          skillsHTML += "<li>" + esc(skillsTags[i]) + "</li>";
+        }
+
+        /* ── Languages ── */
+        var langsHTML = "";
+        for (var i = 0; i < languagesTags.length; i++) {
+          langsHTML += "<li>" + esc(languagesTags[i]) + "</li>";
+        }
+
+        /* ── Education (dynamic) ── */
+        var eduSidebarHTML = "";
+        for (var i = 0; i < eduList.length; i++) {
+          var eid   = eduList[i];
+          var deg   = esc(v(eid + "-degree"));
+          var field = esc(v(eid + "-field"));
+          var year  = esc(v(eid + "-year"));
+          if (deg) {
+            eduSidebarHTML +=
+              '<div class="edu-item">' +
+              '<div class="edu-degree">' + deg + "</div>" +
+              (field ? '<div class="edu-field">' + field + "</div>" : "") +
+              (year  ? '<div class="edu-year">'  + year  + "</div>" : "") +
+              "</div>";
+          }
+        }
+
+        /* ── Experience (with company name) ── */
+        var expHTML = "";
+        for (var i = 0; i < expList.length; i++) {
+          var eid      = expList[i];
+          var company  = esc(v(eid + "-company"));
+          var jobtitle = esc(v(eid + "-jobtitle"));
+          var date     = esc(v(eid + "-date"));
+          var rawPts   = v(eid + "-points").split("\n");
+          var bullets  = "";
+          for (var j = 0; j < rawPts.length; j++) {
+            var pt = rawPts[j].trim();
+            if (pt) bullets += "<li>" + esc(pt) + "</li>";
+          }
+          if (jobtitle) {
+            expHTML +=
+              '<div class="timeline-item">' +
+              '<div class="timeline-item-header">' +
+              '<span class="timeline-item-title">' + jobtitle + "</span>" +
+              '<span class="timeline-item-date">'  + date     + "</span>" +
+              "</div>" +
+              (company ? '<div class="timeline-item-company">' + company + "</div>" : "") +
+              "<ul>" + bullets + "</ul>" +
+              "</div>";
+          }
+        }
+
+        /* ── Projects ── */
+        var projHTML = "";
+        for (var i = 0; i < projList.length; i++) {
+          var pid     = projList[i];
+          var pname   = esc(v(pid + "-projname"));
+          var tech    = esc(v(pid + "-tech"));
+          var rawPts2 = v(pid + "-points").split("\n");
+          var pbullets = "";
+          for (var j = 0; j < rawPts2.length; j++) {
+            var pt2 = rawPts2[j].trim();
+            if (pt2) pbullets += "<li>" + esc(pt2) + "</li>";
+          }
+          if (pname) {
+            projHTML +=
+              '<div class="timeline-item">' +
+              '<div class="timeline-item-header">' +
+              '<span class="timeline-item-title">' + pname + "</span>" +
+              "</div>" +
+              (tech ? '<div class="timeline-item-tech">' + tech + "</div>" : "") +
+              "<ul>" + pbullets + "</ul>" +
+              "</div>";
+          }
+        }
+
+        /* ── Sidebar sections ── */
+        var contactHTML = "";
+        if (phone)    contactHTML += '<div class="contact-item">📞 ' + phone    + "</div>";
+        if (email)    contactHTML += '<div class="contact-item">✉️ ' + email    + "</div>";
+        if (location) contactHTML += '<div class="contact-item">📍 ' + location + "</div>";
+        if (linkedin) contactHTML += '<div class="contact-item">🔗 ' + linkedin + "</div>";
+        if (github)   contactHTML += '<div class="contact-item">🐙 ' + github   + "</div>";
+
+        var sidebarSkills = skillsHTML
+          ? '<div class="sidebar-section"><h2>Skills</h2><ul class="skills-list">' + skillsHTML + "</ul></div>"
+          : "";
+        var sidebarEdu = eduSidebarHTML
+          ? '<div class="sidebar-section"><h2>Education</h2>' + eduSidebarHTML + "</div>"
+          : "";
+        var sidebarLangs = langsHTML
+          ? '<div class="sidebar-section"><h2>Languages</h2><ul class="skills-list">' + langsHTML + "</ul></div>"
+          : "";
+        var sidebarRef = refName
+          ? '<div class="sidebar-section"><h2>Reference</h2>' +
+            '<p class="ref-name">' + refName + "</p>" +
+            (refCompany ? "<p>" + refCompany + "</p>" : "") +
+            (refPhone   ? "<p>Phone: " + refPhone  + "</p>" : "") +
+            (refEmail   ? "<p>Email: " + refEmail  + "</p>" : "") +
+            "</div>"
+          : "";
+
+        var profileSection = summary
+          ? '<div class="section">' +
+            '<div class="section-header"><div class="section-icon">👤</div><h2>Profile</h2></div>' +
+            '<p class="profile-text">' + summary + "</p></div>"
+          : "";
+
+        var footerHTML =
+          '<div class="footer">' +
+          '<span class="footer-name">' + name + "</span>" +
+          '<div class="footer-divider"></div>' +
+          '<div class="footer-contact">' +
+          (email    ? "<span>📧 " + email    + "</span>" : "") +
+          (phone    ? "<span>📞 " + phone    + "</span>" : "") +
+          (location ? "<span>📍 " + location + "</span>" : "") +
+          "</div></div>";
+
+        /* ── CSS (screen + print) ── */
+        var css =
+          /* reset */
+          "* { margin:0; padding:0; box-sizing:border-box; }" +
+          'body { font-family:"Segoe UI",Arial,sans-serif; color:#222; background:#fff; }' +
+          /* page container */
+          ".page { width:900px; background:#fff; }" +
+          /* header */
+          ".header { background:#2e3a59; color:#fff; display:flex; align-items:center; padding:30px 40px; gap:30px; min-height:140px; }" +
+          ".header-photo { width:110px; height:110px; border-radius:50%; border:4px solid #fff; object-fit:cover; flex-shrink:0; }" +
+          ".header-info h1 { font-size:32px; font-weight:700; letter-spacing:2px; text-transform:uppercase; }" +
+          ".header-info p  { font-size:12px; letter-spacing:3px; text-transform:uppercase; margin-top:6px; color:#cdd5e0; }" +
+          /* body / sidebar / main */
+          ".body { display:flex; }" +
+          ".sidebar { width:260px; flex-shrink:0; background:#eef0f4; padding:30px 25px; }" +
+          ".sidebar-section { margin-bottom:28px; }" +
+          ".sidebar-section h2 { font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:#2e3a59; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid #2e3a59; }" +
+          ".contact-item { display:flex; align-items:flex-start; gap:8px; margin-bottom:8px; font-size:11.5px; color:#333; word-break:break-all; }" +
+          ".skills-list { list-style:disc; padding-left:16px; }" +
+          ".skills-list li { margin-bottom:5px; font-size:11.5px; color:#333; }" +
+          ".sidebar-section p { font-size:11.5px; color:#333; line-height:1.6; }" +
+          ".ref-name { font-weight:700; font-size:12px; color:#2e3a59; }" +
+          ".edu-item { margin-bottom:12px; }" +
+          ".edu-degree { font-size:12px; font-weight:700; color:#2e3a59; }" +
+          ".edu-field  { font-size:11px; color:#555; margin-top:2px; }" +
+          ".edu-year   { font-size:12px; margin-top:2px; }" +
+          /* main */
+          ".main { flex:1; padding:30px 35px; }" +
+          ".section { margin-bottom:26px; position:relative; }" +
+          ".section-header { display:flex; align-items:center; gap:12px; margin-bottom:14px; }" +
+          ".section-icon { width:32px; height:32px; background:#2e3a59; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; flex-shrink:0; }" +
+          ".section-header h2 { font-size:15px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:#2e3a59; border-bottom:2px solid #2e3a59; flex:1; padding-bottom:4px; }" +
+          /* timeline */
+          ".timeline { border-left:2px solid #ccc; margin-left:16px; padding-left:20px; }" +
+          ".timeline-item { position:relative; margin-bottom:16px; }" +
+          '.timeline-item::before { content:""; position:absolute; left:-27px; top:5px; width:10px; height:10px; border-radius:50%; border:2px solid #2e3a59; background:#fff; }' +
+          ".timeline-item-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:2px; }" +
+          ".timeline-item-title   { font-weight:700; font-size:13.5px; color:#2e3a59; }" +
+          ".timeline-item-date    { font-size:10.5px; color:#777; white-space:nowrap; }" +
+          /* company name — NEW */
+          ".timeline-item-company { font-size:11.5px; color:#555; font-style:italic; font-weight:600; margin-top:1px; margin-bottom:5px; }" +
+          /* tech stack */
+          ".timeline-item-tech { font-size:10.5px; color:#888; font-weight:600; margin-bottom:5px; }" +
+          /* bullets */
+          ".timeline-item ul { list-style:disc; padding-left:16px; }" +
+          ".timeline-item ul li { font-size:11.5px; color:#444; margin-bottom:3px; line-height:1.55; text-align:justify; }" +
+          /* profile text */
+          ".profile-text { font-size:12px; color:#333; line-height:1.75; text-align:justify; padding-left:44px; }" +
+          /* footer */
+          ".footer { background:#2e3a59; border-top:3px solid #4a90d9; display:flex; align-items:center; justify-content:space-between; padding:14px 40px; }" +
+          ".footer-name { font-size:12px; font-weight:700; color:#fff; letter-spacing:2px; text-transform:uppercase; }" +
+          ".footer-divider { width:1px; height:20px; background:rgba(255,255,255,0.3); }" +
+          ".footer-contact { display:flex; gap:24px; align-items:center; }" +
+          ".footer-contact span { font-size:11px; color:#cdd5e0; letter-spacing:0.5px; }" +
+
+          /* ─────────────────────────────────────────────────
+             PRINT / PDF  –  included so every print path
+             (Print button, Save HTML → open → print) works
+             ───────────────────────────────────────────────── */
+          "@page { size: A4; margin: 8mm 10mm; }" +
+          "@media print {" +
+          "  *, *::before, *::after { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; color-adjust:exact !important; }" +
+          "  html, body { background:#fff !important; margin:0 !important; padding:0 !important; }" +
+          "  .page { width:100% !important; margin:0 !important; box-shadow:none !important; }" +
+          "  .sidebar { width:260px !important; flex-shrink:0 !important; }" +
+          "  .timeline-item, .sidebar-section, .section, .edu-item { break-inside:avoid !important; page-break-inside:avoid !important; }" +
+          "  .header, .footer { break-inside:avoid !important; page-break-inside:avoid !important; }" +
+          "  .footer { break-before:avoid !important; page-break-before:avoid !important; }" +
+          "}";
+
+        /* ── Assemble full HTML ── */
+        return (
+          '<!doctype html><html lang="en"><head><meta charset="UTF-8"/>' +
+          "<style>" + css + "</style></head><body>" +
+          '<div class="page">' +
+          '<div class="header">' +
+          (photo ? '<img class="header-photo" src="' + photo + '" alt="Photo" />' : "") +
+          '<div class="header-info"><h1>' + name + "</h1><p>" + title + "</p></div>" +
+          "</div>" +
+          '<div class="body">' +
+          '<div class="sidebar">' +
+          '<div class="sidebar-section"><h2>Contact</h2>' + contactHTML + "</div>" +
+          sidebarSkills +
+          sidebarEdu    +
+          sidebarLangs  +
+          sidebarRef    +
+          "</div>" +
+          '<div class="main">' +
+          profileSection +
+          (expHTML
+            ? '<div class="section"><div class="section-header"><div class="section-icon">💼</div><h2>Work Experience</h2></div>' +
+              '<div class="timeline">' + expHTML + "</div></div>"
+            : "") +
+          (projHTML
+            ? '<div class="section"><div class="section-header"><div class="section-icon">🗂️</div><h2>Projects</h2></div>' +
+              '<div class="timeline">' + projHTML + "</div></div>"
+            : "") +
+          "</div>" +  /* end .main */
+          "</div>" +  /* end .body */
+          footerHTML  +
+          "</div>"    +  /* end .page */
+          "</body></html>"
+        );
+      }
+
+      /* ══════════════════════════════════════════════
+         UPDATE PREVIEW
+         ══════════════════════════════════════════════ */
+      function updatePreview() {
+        var html   = buildResumeHTML();
+        var iframe = document.getElementById("preview-iframe");
+        iframe.srcdoc = html;
+        applyPreviewScale();
+      }
+
+      /* ══════════════════════════════════════════════
+         SCALE  (preview)
+         ══════════════════════════════════════════════ */
+      function applyPreviewScale() {
+        var iframe    = document.getElementById("preview-iframe");
+        var s         = previewScale / 100;
+        var iframeH   = parseInt(iframe.getAttribute("height")) || 1200;
+        iframe.style.transform       = "scale(" + s + ")";
+        iframe.style.transformOrigin = "top center";
+        iframe.style.marginBottom    = -(iframeH * (1 - s)) + "px";
+        document.getElementById("scale-label").textContent = previewScale + "%";
+      }
+
+      function changeScale(delta) {
+        previewScale = Math.min(120, Math.max(30, previewScale + delta));
+        applyPreviewScale();
+      }
+
+      function resetScale() {
+        previewScale = 70;
+        applyPreviewScale();
+      }
+
+      /* ══════════════════════════════════════════════
+         OVERLAY
+         ══════════════════════════════════════════════ */
+      function openPopup() {
+        var html = buildResumeHTML();
+        document.getElementById("overlay-iframe").srcdoc = html;
+        document.getElementById("overlay").classList.add("active");
+        applyOverlayScale();
+      }
+
+      function openFullscreen() {
+        openPopup();
+        var el = document.getElementById("overlay");
+        if (el.requestFullscreen) el.requestFullscreen();
+      }
+
+      function closeOverlay() {
+        document.getElementById("overlay").classList.remove("active");
+        if (document.fullscreenElement && document.exitFullscreen)
+          document.exitFullscreen();
+      }
+
+      function applyOverlayScale() {
+        var iframe  = document.getElementById("overlay-iframe");
+        var s       = overlayScale / 100;
+        var iframeH = parseInt(iframe.getAttribute("height")) || 1200;
+        iframe.style.transform       = "scale(" + s + ")";
+        iframe.style.transformOrigin = "top center";
+        iframe.style.marginBottom    = -(iframeH * (1 - s)) + "px";
+        document.getElementById("overlay-scale-label").textContent = overlayScale + "%";
+      }
+
+      function changeOverlayScale(delta) {
+        overlayScale = Math.min(150, Math.max(30, overlayScale + delta));
+        applyOverlayScale();
+      }
+
+      function resetOverlayScale() {
+        overlayScale = 90;
+        applyOverlayScale();
+      }
+
+      /* ══════════════════════════════════════════════
+         PRINT / PDF
+         Opens a new window with the full resume HTML
+         (which already contains @media print CSS),
+         waits for fonts/images, then triggers print.
+         ══════════════════════════════════════════════ */
+      function printResume() {
+        var html = buildResumeHTML();
+        var win  = window.open("", "_blank");
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        /* Give the page 800ms to render before printing */
+        setTimeout(function () { win.print(); }, 800);
+      }
+
+      /* ── Keyboard shortcut ── */
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeOverlay();
+      });
+    </script>
+  </body>
+</html>
